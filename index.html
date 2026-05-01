@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <title>Neon Color Match v2</title>
+    <style>
+        .glass {
+            background: rgba(255, 255, 255, 0.02);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+        }
+        .color-text {
+            transition: color 0.2s ease-in-out, transform 0.2s ease;
+            text-shadow: 0 0 15px currentColor;
+        }
+    </style>
+</head>
+<body class="bg-[#050509] flex items-center justify-center h-screen text-white overflow-hidden font-sans">
+
+    <!-- Fon uchun bezak -->
+    <div class="absolute w-[500px] h-[500px] bg-purple-900/20 rounded-full blur-[120px] -top-40 -left-40"></div>
+    <div class="absolute w-[400px] h-[400px] bg-blue-900/20 rounded-full blur-[100px] -bottom-20 -right-20"></div>
+
+    <div class="glass p-12 rounded-[2.5rem] text-center relative z-10 w-[450px]">
+        
+        <div class="mb-2 text-xs text-gray-500 uppercase tracking-[0.3em] font-light">Rangni mosla</div>
+        
+        <!-- Asosiy rangli matn -->
+        <div class="h-32 flex items-center justify-center mb-8">
+            <h1 id="colorDisplay" class="text-6xl font-black tracking-widest uppercase color-text">
+                START
+            </h1>
+        </div>
+
+        <!-- Boshqaruv tugmalari -->
+        <div class="grid grid-cols-2 gap-5 mb-10">
+            <button onclick="checkAnswer(true)" 
+                class="group flex flex-col items-center gap-2 py-6 bg-emerald-950/30 border border-emerald-500/30 rounded-2xl transition-all hover:bg-emerald-500/20 hover:border-emerald-500 active:scale-95 shadow-[0_0_15px_rgba(16,185,129,0.1)] hover:shadow-[0_0_25px_rgba(16,185,129,0.3)]">
+                <span class="text-3xl text-emerald-400 group-hover:animate-pulse">✅</span>
+                <span class="text-sm font-bold text-emerald-300 tracking-wider">TO'G'RI</span>
+                <span class="text-xs text-emerald-600">(Mos kelsa)</span>
+            </button>
+            
+            <button onclick="checkAnswer(false)" 
+                class="group flex flex-col items-center gap-2 py-6 bg-rose-950/30 border border-rose-500/30 rounded-2xl transition-all hover:bg-rose-500/20 hover:border-rose-500 active:scale-95 shadow-[0_0_15px_rgba(244,63,94,0.1)] hover:shadow-[0_0_25px_rgba(244,63,94,0.3)]">
+                <span class="text-3xl text-rose-400 group-hover:animate-pulse">❌</span>
+                <span class="text-sm font-bold text-rose-300 tracking-wider">XATO</span>
+                <span class="text-xs text-rose-600">(Mos kelmasa)</span>
+            </button>
+        </div>
+
+        <!-- Hisob va Taymer -->
+        <div class="flex justify-between items-center px-4 py-3 bg-white/3 rounded-xl border border-white/5 font-mono text-sm">
+            <div class="text-gray-400">Score: <span id="score" class="text-white font-bold text-lg">0</span></div>
+            <div class="text-gray-400">Max: <span id="highScore" class="text-gray-500">0</span></div>
+        </div>
+    </div>
+
+    <script>
+        // Ranglar ma'lumotlar bazasi (Inglizcha nomi css uchun, O'zbekcha matn uchun)
+        const colorData = [
+            { name: 'RED', uz: 'QIZIL', hex: '#ff4757' },
+            { name: 'BLUE', uz: 'KO\'K', hex: '#2e86de' },
+            { name: 'GREEN', uz: 'YASHIL', hex: '#2ed573' },
+            { name: 'YELLOW', uz: 'SARIQ', hex: '#ffa502' },
+            { name: 'PURPLE', uz: 'BUNAFSHA', hex: '#8e44ad' },
+            { name: 'ORANGE', uz: 'OLOV RANG', hex: '#ff7f50' },
+            { name: 'PINK', uz: 'PUSHTI', hex: '#fd79a8' }
+        ];
+
+        let currentScore = 0;
+        let highScore = localStorage.getItem('colorMatchHS') || 0;
+        let isCorrectMatch = false; // Hozirgi holat mosmi yoki yo'qmi
+        const displayEl = document.getElementById('colorDisplay');
+        const scoreEl = document.getElementById('score');
+        const highScoreEl = document.getElementById('highScore');
+
+        highScoreEl.innerText = highScore;
+
+        function nextRound() {
+            // Animatsiya effekti
+            displayEl.style.transform = 'scale(0.8)';
+            displayEl.style.opacity = '0';
+
+            setTimeout(() => {
+                // 1. Matn uchun tasodifiy indeks
+                const textIdx = Math.floor(Math.random() * colorData.length);
+                
+                // 2. Rang uchun tasodifiy indeks (50% ehtimol bilan matnga mos qilamiz)
+                let colorIdx;
+                if (Math.random() > 0.5) {
+                    colorIdx = textIdx; // Mos keladi (To'g'ri)
+                    isCorrectMatch = true;
+                } else {
+                    colorIdx = Math.floor(Math.random() * colorData.length);
+                    // Agar tasodifan yana mos kelib qolsa, boshqa rang tanlaymiz
+                    if (colorIdx === textIdx && colorData.length > 1) {
+                        colorIdx = (colorIdx + 1) % colorData.length;
+                    }
+                    isCorrectMatch = (colorIdx === textIdx); // Kamdan kam holatda mos bo'lishi mumkin
+                }
+
+                // UI ni yangilash
+                displayEl.innerText = colorData[textIdx].uz;
+                displayEl.style.color = colorData[colorIdx].hex;
+                
+                // Animatsiyani qaytarish
+                displayEl.style.transform = 'scale(1)';
+                displayEl.style.opacity = '1';
+            }, 200);
+        }
+
+        function checkAnswer(userClickedTrue) {
+            // userClickedTrue: true bo'lsa "TO'G'RI" tugmasi bosilgan, false bo'lsa "XATO"
+            
+            if (userClickedTrue === isCorrectMatch) {
+                // Foydalanuvchi to'g'ri topdi
+                currentScore++;
+                scoreEl.innerText = currentScore;
+                scoreEl.classList.add('text-emerald-400');
+                setTimeout(() => scoreEl.classList.remove('text-emerald-400'), 300);
+                nextRound();
+            } else {
+                // Foydalanuvchi xato qildi
+                scoreEl.classList.add('text-rose-400');
+                
+                // High score yangilash
+                if (currentScore > highScore) {
+                    highScore = currentScore;
+                    localStorage.setItem('colorMatchHS', highScore);
+                    highScoreEl.innerText = highScore;
+                }
+
+                alert(`XATO! Matn va Rang mos ${isCorrectMatch ? 'edi' : 'emas edi'}.\nYakuniy natija: ${currentScore}`);
+                
+                currentScore = 0;
+                scoreEl.innerText = currentScore;
+                setTimeout(() => scoreEl.classList.remove('text-rose-400'), 300);
+                nextRound();
+            }
+        }
+
+        // O'yinni boshlash
+        nextRound();
+    </script>
+</body>
+</html>
